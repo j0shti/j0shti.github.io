@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joshua Turi</title>
+<meta name="description" content="Joshua Turi, aspiring IC engineer. B.S. Computer Engineering @ NJIT.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --bg:#0b0c0e; --ink:#ececec; --muted:#8a8f98; --line:#23262b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); }
+  body { font:400 1rem/1.6 "Instrument Sans", system-ui, sans-serif; }
+  .page { max-width:45rem; margin:0 auto; padding:0 1.5rem; }
+  header { padding:3rem 0 0; }
+  h1 { margin:0; font-weight:600; font-size:clamp(1.75rem,4vw,2.25rem); letter-spacing:-.01em; }
+  .sub { margin:.25rem 0 0; color:var(--muted); }
+  .hero { padding:.5rem 0 0; }
+  canvas { display:block; width:100%; height:min(50vh, 24rem); min-height:260px; cursor:grab; touch-action:pan-y; }
+  canvas:active { cursor:grabbing; }
+  canvas:focus-visible { outline:2px solid #5b616b; outline-offset:4px; }
+  .projects { max-width:42rem; border-top:1px solid var(--line); padding:2.5rem 0 1rem; }
+  #projects { border-top:0; padding-top:1.25rem; }
+  .links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1.5rem; padding-top:.75rem; }
+  .links a, .links button { color:#b4b9c1; font:inherit; text-decoration:none; background:none; border:0; padding:0; cursor:pointer; }
+  .links a:hover, .links button:hover { text-decoration:underline; text-underline-offset:3px; }
+  .links a:focus-visible, .links button:focus-visible { outline:2px solid #5b616b; outline-offset:3px; text-decoration:underline; }
+  .links a[href*="linkedin"]:hover, .links a[href*="linkedin"]:focus-visible { color:#5c9dff; }
+  .links a[href*="github"]:hover, .links a[href*="github"]:focus-visible { color:#ffffff; }
+  .links button:hover, .links button:focus-visible { color:#ff5c5c; }
+  @media (max-width: 36rem) {
+    header { padding-top:2rem; }
+    canvas { height:62vw; min-height:210px; }
+    .links { flex-direction:column; align-items:flex-start; gap:0; }
+    .links a, .links button { padding:.5rem 0; text-align:left; -webkit-tap-highlight-color:transparent; }
+    .project h3.dated { flex-wrap:wrap; justify-content:flex-start; }
+  }
+  footer { padding:2rem 0 3rem; color:var(--muted); font-size:.9rem; }
+  #projects h2 { color:#ff5c5c; }
+  #experience h2 { color:#5c9dff; }
+  .projects h2 { margin:0 0 .5rem; font-size:1.125rem; font-weight:500; }
+  .projects p { margin:0; color:var(--muted); }
+  .project { padding:1.25rem 0; border-top: 1px solid var(--line); }
+  .project:first-of-type { border-top:0; padding-top:.75rem; }
+  .project h3 { margin:0; font-size:1rem; font-weight:600; display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:baseline; }
+  .project h3 span { font-weight:400; font-size:.9rem; color:var(--muted); }
+  .project h3 a { color:inherit; text-decoration:underline; text-decoration-color:var(--muted); text-underline-offset:3px; }
+  .project h3 a:hover, .project h3 a:focus-visible { color:#ff5c5c; text-decoration-color:currentColor; }
+  .project h3 a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+  .project .org { margin-top:.15rem; font-size:.9rem; color:var(--muted); }
+  .project .org + p { margin-top:.5rem; }
+  .project p { margin:.35rem 0 0; max-width:42rem; }
+  .project h3.dated { justify-content:space-between; flex-wrap:nowrap; }
+  .project h3.dated span { white-space:nowrap; }
+  html:has(#report[open]) { overflow:hidden; }
+  #report { padding:0; width:min(56rem,94vw); height:90vh; height:90dvh; max-width:none; max-height:none; border:1px solid #393b41; border-radius:16px; background:#16181c; color:var(--ink); box-shadow:0 24px 80px #0009; }
+  #report[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+  #report::backdrop { background:rgba(2,3,6,.78); backdrop-filter:blur(4px); }
+  .report-head, .report-controls, .report-group, .report-action { display:flex; align-items:center; }
+  .report-head, .report-controls { justify-content:space-between; padding:10px 16px; gap:10px; }
+  .report-head { border-bottom:1px solid #31343b; }
+  .report-head h2 { font:600 1rem/1.3 "Instrument Sans",system-ui,sans-serif; margin:0; }
+  .report-head small { display:block; font-size:.78rem; color:#a5abb6; margin-top:3px; }
+  .report-group { gap:4px; flex-shrink:0; }
+  .report-action { background:none; border:0; border-radius:8px; font:inherit; font-size:.875rem; color:inherit; text-decoration:none; cursor:pointer; min-width:40px; height:40px; justify-content:center; padding:0 9px; gap:8px; }
+  .report-action svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .report-action:hover:enabled, a.report-action:hover { background:#2b2e34; }
+  .report-action:disabled { opacity:.28; cursor:default; }
+  .report-action:focus-visible, #sheets:focus-visible { outline:2px solid #5c9dff; outline-offset:-2px; }
+  .report-head a { color:#88b7ff; }
+  .report-head button { margin-left:6px; background:#24272d; }
+  #sheets { background:#0e0f12; overflow:auto; overscroll-behavior:contain; padding:18px; scrollbar-color:#484c53 transparent; }
+  #sheets img { display:block; width:var(--paper,100%); max-width:none; height:auto; margin:0 auto 18px; background:#fff; color:#222; box-shadow:0 3px 10px #0005; }
+  #sheets img:last-child { margin-bottom:0; }
+  .report-controls { border-top:1px solid #31343b; padding-block:6px; font-size:.875rem; font-variant-numeric:tabular-nums; }
+  #report-count { min-width:6.25em; text-align:center; }
+  #zoom-reset { min-width:4.5em; }
+  @media (max-width:600px) {
+    #report { width:96vw; height:94vh; height:94dvh; border-radius:12px; }
+    .report-head { padding:10px; }
+    .report-head h2 { font-size:.9rem; }
+    .report-head small { font-size:.73rem; }
+    .report-head a span { display:none; }
+    .report-controls { padding:5px; font-size:.8rem; }
+    .report-group { gap:0; }
+    .report-action { padding:0 4px; min-width:36px; }
+    .report-head button { margin-left:1px; }
+    #sheets { padding:6px; }
+    #report-count { min-width:5.6em; }
+    #zoom-reset { min-width:3.6em; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #report[open] { animation:open-report .18s ease-out; }
+    @keyframes open-report { from { opacity:0; transform:translateY(8px); } }
+  }
+  html:has(#gallery[open]) { overflow:hidden; }
+  #gallery { padding:0; width:min(60rem,94vw); height:min(90vh,55rem); height:min(90dvh,55rem); max-width:none; max-height:none; border:1px solid #393b41; border-radius:16px; background:#16181c; color:var(--ink); box-shadow:0 24px 80px #0009; }
+  #gallery[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; }
+  #gallery::backdrop { background:rgba(2,3,6,.78); backdrop-filter:blur(4px); }
+  #gallery .report-head { padding-block:9px; }
+  #gallery .report-group { gap:0; }
+  #gallery .report-action { margin:0; background:transparent; }
+  #gallery .report-action:enabled:hover, #gallery #gallery-close { background:#282c32; }
+  #gallery #gallery-close { margin-left:12px; }
+  #gallery #gallery-fit { font-size:.82rem; min-width:52px; padding:0; font-variant-numeric:tabular-nums; }
+  #gallery-position { font-variant-numeric:tabular-nums; }
+  #gallery-view { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; background:#090a0c; display:flex; touch-action:pan-y pinch-zoom; scrollbar-color:#535965 #15161a; }
+  #gallery-view:focus-visible, .gallery-thumb:focus-visible { outline:2px solid #80b4ff; outline-offset:-2px; }
+  #gallery-view.enlarged { cursor:grab; touch-action:pan-x pan-y pinch-zoom; }
+  #gallery-view.enlarged:active { cursor:grabbing; }
+  #gallery-frame { margin:auto; position:relative; flex:none; user-select:none; }
+  #gallery-image { display:block; width:100%; height:100%; }
+  #dipole-marker { position:absolute; pointer-events:none; transform:translate(-50%, -100%); display:flex; flex-direction:column; align-items:center; filter:drop-shadow(0 1px 2px #0008); }
+  #dipole-marker[hidden] { display:none; }
+  #dipole-marker span { background:#10151cef; color:#fff; font-size:.78rem; line-height:1.35; padding:4px 9px; border:1px solid #ffffff60; border-radius:6px; white-space:nowrap; }
+  #dipole-marker::after { content:""; height:clamp(16px,4vh,44px); border-left:2px solid white; margin-bottom:6px; }
+  #dipole-marker::before { content:""; position:absolute; bottom:-7px; width:10px; height:10px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #0b0c0e80; }
+  #gallery-caption { margin:0; padding:13px 24px 14px; text-align:center; line-height:1.42; font-size:.91rem; color:#b5bcc6; }
+  #gallery-caption strong { display:block; color:var(--ink); font-weight:600; font-size:1rem; margin-bottom:3px; text-wrap:balance; }
+  #gallery .report-controls { padding:10px 16px; }
+  #gallery-thumbs { display:flex; gap:8px; align-items:center; }
+  .gallery-thumb { padding:2px; width:72px; aspect-ratio:1.5; border:2px solid transparent; border-radius:8px; cursor:pointer; background:none; opacity:.66; }
+  .gallery-thumb:hover, .gallery-thumb[aria-current="true"] { opacity:1; }
+  .gallery-thumb[aria-current="true"] { border-color:#ff7373; }
+  .gallery-thumb img { width:100%; height:100%; object-fit:cover; display:block; border-radius:4px; }
+  @media (max-width:600px) {
+    #gallery { width:96vw; height:fit-content; max-height:96vh; max-height:96dvh; border-radius:12px; }
+    #gallery .report-head { padding:9px 8px 9px 12px; gap:4px; }
+    #gallery .report-head h2 { font-size:.89rem; }
+    #gallery .report-action { min-width:32px; }
+    #gallery #gallery-fit { min-width:42px; font-size:.75rem; }
+    #gallery #gallery-close { margin-left:3px; }
+    #gallery-view { height:min(83vw,49vh); height:min(83vw,49dvh); max-height:100%; }
+    #gallery-caption { padding:10px 13px; font-size:.82rem; }
+    #gallery-caption strong { font-size:.91rem; }
+    #gallery .report-controls { padding:6px; gap:0; }
+    #gallery-thumbs { gap:3px; }
+    .gallery-thumb { width:min(15vw,61px); aspect-ratio:1.25; }
+    #dipole-marker span { font-size:.68rem; }
+  }
+  @media (max-height:510px) {
+    #gallery { width:97vw; height:96vh; height:96dvh; }
+    #gallery .report-head, #gallery .report-controls { padding:2px 10px; }
+    #gallery-position { display:inline; margin-left:6px; }
+    #gallery .report-head h2 { display:inline; font-size:.86rem; }
+    #gallery-caption { font-size:.78rem; padding:5px 12px; }
+    #gallery-caption strong { display:inline; margin-right:8px; font-size:.8rem; }
+    .gallery-thumb { width:47px; }
+    #dipole-marker span { font-size:.65rem; padding:1px 4px; }
+    #dipole-marker::after { height:12px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #gallery[open] { animation:open-report .18s ease-out; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Joshua Turi</h1>
+    <p class="sub">Aspiring IC engineer<br>B.S. Computer Engineering @ NJIT</p>
+  </header>
+
+  <main>
+    <div class="hero">
+      <canvas id="c" tabindex="0" role="img"
+        aria-label="3D plot of a linearly polarized electromagnetic wave: electric field in red, magnetic field in blue. Move the mouse over it, drag, or use arrow keys to pan and tilt slightly."></canvas>
+    </div>
+  </main>
+
+  <section class="projects" id="projects">
+    <h2>Projects</h2>
+    <article class="project">
+      <h3>
+        <a id="report-open" href="Joshua_Turi_ECE658_Portfolio_Report.pdf"
+           aria-haspopup="dialog" aria-controls="report" title="Read the project report">32-Bit CMOS Magnitude Comparator</a>
+        <span>HSPICE, Synopsys Custom Compiler</span>
+      </h3>
+      <p>32-bit magnitude comparator in 90 nm CMOS, designed for an output rate of at least 850 MHz. Full-custom layout checked with DRC and LVS, with design topologies and MBFF integration compared across LPE iterations to cut parasitics and cell area.</p>
+    </article>
+    <article class="project">
+      <h3>All-Sky Imager System <span>Linux, Python, Bash</span></h3>
+      <p>Raspberry Pi system that records data on its own, keeping time from GPS instead of a network, built to survive Antarctic conditions. Developed with the Korea Polar Research Institute.</p>
+    </article>
+    <article class="project">
+      <h3><a data-gallery="jove" href="gallery/dipole-array.jpg" aria-haspopup="dialog" aria-controls="gallery" title="View antenna photos and spectrograms">NASA Radio JOVE System</a> <span>RF, DSP, Software-Defined Radios, Linux</span></h3>
+      <p>Deployed a dual-dipole antenna array at an observatory for NASA’s Radio JOVE citizen science project. A remote Proxmox server continuously records the solar radio emissions detected by the array.</p>
+    </article>
+    <article class="project">
+      <h3><a data-gallery="fm" href="gallery/fm-board.jpg" aria-haspopup="dialog" aria-controls="gallery" title="View the PCB, layout and 3D model">FM Radio Demodulator</a> <span>DSP, Analog Design, KiCad</span></h3>
+      <p>Designed a narrowband FM demodulator on a custom PCB using a homodyne topology and a simple audio filter. Won second place at IEEE APS NJIT Networking Night.</p>
+    </article>
+    <article class="project">
+      <h3>FPGA-Based Digital Oscilloscope <span>VHDL, Vivado, MATLAB</span></h3>
+      <p>Samples analog signals with a 20th-order FIR filter and trigger detection, and draws the waveform at XGA resolution and an 85 Hz refresh rate.</p>
+    </article>
+    <article class="project">
+      <h3>CPU and Cache Performance Analysis <span>gem5, C, Linux</span></h3>
+      <p>Statically compiled C benchmark run in gem5 to study CPU and memory performance, comparing L1 and L2 cache sizes and associativity through execution time, CPI/IPC, and miss rates.</p>
+    </article>
+    <article class="project">
+      <h3>Transistor Level Full Adder Circuit <span>HSPICE, Synopsys Custom Compiler</span></h3>
+      <p>Transistor-level schematic and layout, checked with DRC and LVS and simulated in HSPICE with postlayout LPE. Performed stimulation and delay analysis on parasitic extraction data.</p>
+    </article>
+  </section>
+
+  <section class="projects" id="experience">
+    <h2>Experience</h2>
+    <article class="project">
+      <h3 class="dated">Undergraduate Research Assistant <span>Jan 2025 &ndash; Present</span></h3>
+      <div class="org">Center for Solar-Terrestrial Research, NJIT</div>
+      <p>Building Linux-based computers that collect ionospheric data on their own, and deploying radio and antenna equipment for NASA's Radio JOVE project.</p>
+    </article>
+    <article class="project">
+      <h3 class="dated">Director of Experiential Learning (prev. Officer) <span>Feb 2025 &ndash; Present</span></h3>
+      <div class="org">IEEE NJIT Chapter</div>
+      <p>Leading the MakeNJIT hardware hackathon, hosting 225+ attendees over two days. Running the chapter's experiential learning program, including weekly project groups that guide 50+ students through research, design, and implementation of technical projects.</p>
+    </article>
+  </section>
+
+  <section class="projects" id="contact">
+    <h2>Contact</h2>
+    <div class="links">
+      <a href="https://www.linkedin.com/in/joshua-turi">linkedin.com/in/joshua-turi</a>
+      <a href="https://github.com/j0shti">github.com/j0shti</a>
+      <button type="button" id="email" aria-live="polite" title="Copy email address">jt694 [at] njit [dot] edu</button>
+    </div>
+  </section>
+
+  <footer>&copy; <span id="year">2026</span> Joshua Turi</footer>
+</div>
+
+<dialog id="report" aria-labelledby="report-title">
+  <div class="report-head">
+    <div>
+      <h2 id="report-title">32-Bit CMOS Magnitude Comparator</h2>
+      <small>ECE 658 · Final report · Joshua Turi</small>
+    </div>
+    <div class="report-group">
+      <a class="report-action" id="report-pdf" href="Joshua_Turi_ECE658_Portfolio_Report.pdf" download="Joshua_Turi_ECE658_Portfolio_Report.pdf" aria-label="Download PDF" title="Download PDF">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download PDF</span>
+      </a>
+      <button class="report-action" id="report-close" aria-label="Close report" title="Close (Esc)" autofocus>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="sheets" tabindex="0" role="region" aria-label="Report pages"></div>
+  <div class="report-controls">
+    <div class="report-group">
+      <button class="report-action" id="report-prev" title="Previous page" aria-label="Previous page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <output id="report-count" aria-live="polite">Page 1 of 9</output>
+      <button class="report-action" id="report-next" title="Next page" aria-label="Next page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="report-group">
+      <button class="report-action" id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="report-action" id="zoom-reset" title="Fit to width" aria-label="Fit to width">100%</button>
+      <button class="report-action" id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const dialog = byId('report'), open = byId('report-open'), sheets = byId('sheets');
+  if (typeof dialog.showModal !== 'function') return;
+  const prev = byId('report-prev'), next = byId('report-next');
+  const plus = byId('zoom-in'), minus = byId('zoom-out'), reset = byId('zoom-reset');
+  const pageCount = 9;
+  const pages = [];
+  let current = 0, zoom = 100;
+  function loadPages() {
+    for (let i = 1; i <= pageCount; i++) {
+      const img = new Image(1700, 2200);
+      img.loading = i === 1 ? 'eager' : 'lazy';
+      img.alt = 'Report page ' + i + ' of ' + pageCount;
+      img.src = 'pages/page-' + String(i).padStart(2, '0') + '.webp';
+      img.onerror = () => { img.alt = 'Page unavailable. Use Download PDF to read the report.'; };
+      sheets.appendChild(img);
+      pages.push(img);
+    }
+  }
+  const top = img => img.getBoundingClientRect().top - sheets.getBoundingClientRect().top + sheets.scrollTop;
+  function update() {
+    if (!dialog.open || !pages.length) return;
+    const mid = sheets.scrollTop + Math.min(sheets.clientHeight, pages[0].offsetHeight) * .5;
+    let index = 0;
+    while (index < pages.length - 1 && mid >= top(pages[index + 1]) - 8) index++;
+    current = index;
+    const label = 'Page ' + (current + 1) + ' of ' + pageCount;
+    if (byId('report-count').textContent !== label) byId('report-count').textContent = label;
+    prev.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+  }
+  function allowLastPage() {
+    if (!dialog.open || !pages.length) return;
+    const extra = Math.max(0, sheets.clientHeight - pages[0].offsetHeight - 2 * top(pages[0]));
+    pages[pages.length - 1].style.marginBottom = extra + 'px';
+  }
+  function goTo(index) {
+    const img = pages[Math.max(0, Math.min(pages.length - 1, index))];
+    sheets.scrollTo(0, top(img) - top(pages[0]));
+    update();
+  }
+  function setZoom(value) {
+    const img = pages[current];
+    const x = (sheets.getBoundingClientRect().left + sheets.clientWidth/2 - img.getBoundingClientRect().left) / img.offsetWidth;
+    const y = (sheets.scrollTop + Math.min(img.offsetHeight, sheets.clientHeight)/2 - top(img)) / img.offsetHeight;
+    const atTop = sheets.scrollTop < 1;
+    zoom = Math.max(50, Math.min(300, value));
+    sheets.style.setProperty('--paper', zoom + '%');
+    allowLastPage();
+    sheets.scrollTop = atTop ? 0 : top(img) + img.offsetHeight*y - Math.min(img.offsetHeight, sheets.clientHeight)/2;
+    sheets.scrollLeft += img.getBoundingClientRect().left - sheets.getBoundingClientRect().left + img.offsetWidth*x - sheets.clientWidth/2;
+    reset.textContent = zoom + '%';
+    minus.disabled = zoom === 50;
+    plus.disabled = zoom === 300;
+    update();
+  }
+  open.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    dialog.showModal();
+    if (!pages.length) loadPages();
+    current = 0;
+    setZoom(100);
+    goTo(0);
+  });
+  byId('report-close').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => open.focus({preventScroll:true}));
+  dialog.addEventListener('click', e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+  prev.onclick = () => goTo(current - 1);
+  next.onclick = () => goTo(current + 1);
+  plus.onclick = () => setZoom(zoom + 25);
+  minus.onclick = () => setZoom(zoom - 25);
+  reset.onclick = () => setZoom(100);
+  sheets.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', () => { allowLastPage(); update(); });
+  dialog.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const action = {
+      ArrowRight: () => goTo(current + 1), ArrowLeft: () => goTo(current - 1),
+      Home: () => goTo(0), End: () => goTo(pageCount - 1),
+      '+': () => setZoom(zoom + 25), '-': () => setZoom(zoom - 25), '0': () => setZoom(100)
+    }[e.key];
+    if (action) { e.preventDefault(); action(); }
+  });
+})();
+</script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const BG = [11, 12, 14], RED = [255, 92, 92], BLUE = [92, 157, 255], AXIS = [107, 113, 123], TEXT = '#8a8f98';
+  const L = 700, A = 110, K = 2 * Math.PI * 3 / L, CAM = 1400;
+
+  // Home orientation: propagation axis horizontal, E vertical, B toward lower-left.
+  const base = { yaw: -0.562, pitch: 0.247 };
+  const SHEAR = Math.sin(base.pitch) * Math.sin(base.yaw) / Math.cos(base.pitch);
+  const hoverRange = { yaw: 0.09, pitch: 0.06 };   // follow-the-mouse range
+  const dragRange  = { yaw: 0.50, pitch: 0.35 };   // drag range
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cur = { yaw: base.yaw, pitch: base.pitch };
+  const target = { yaw: base.yaw, pitch: base.pitch };
+  let W, H, f, dpr, raf = 0, phase = 0, last = 0, onScreen = true;
+  const PERIOD = 4;   // seconds for the wave to advance one wavelength
+
+  const clamp = (v, c, r) => Math.max(c - r, Math.min(c + r, v));
+  const mix = (c, t) => `rgb(${c.map((v, i) => Math.round(v * (1 - t) + BG[i] * t)).join(',')})`;
+
+  // world: x = propagation, y = E (up), z = B (toward viewer)
+  function P(x, y, z) {
+    const cp = Math.cos(cur.pitch), sp = Math.sin(cur.pitch), cy = Math.cos(cur.yaw), sy = Math.sin(cur.yaw);
+    const y1 = y * cp - z * sp, z1 = y * sp + z * cp;
+    const x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
+    const s = f * CAM / (CAM - z2);
+    return [W / 2 + (x2 - SHEAR * y1) * s, H / 2 - y1 * s, z2, s];
+  }
+
+  function axis(a, b, label, col) {
+    const p = P(...a), q = P(...b), c = mix(col, 0);
+    const u = Math.max(.6, Math.min(1, f / 0.6));
+    ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    const ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]);
+    ctx.lineTo(q[0] - 10 * u * Math.cos(ang - .4), q[1] - 10 * u * Math.sin(ang - .4));
+    ctx.lineTo(q[0] - 10 * u * Math.cos(ang + .4), q[1] - 10 * u * Math.sin(ang + .4));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = label.col; ctx.font = `500 ${Math.round(15 * Math.max(.78, u))}px "Instrument Sans", system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label.t, q[0] + 16 * u * Math.cos(ang), q[1] + 16 * u * Math.sin(ang));
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = 1;
+
+    const x0 = -L / 2;
+    axis([x0, 0, 0], [L / 2 + 30, 0, 0], { t: 'z', col: TEXT }, AXIS);
+    axis([x0, 0, 0], [x0, 165, 0], { t: 'E', col: mix(RED, 0) }, AXIS);
+    axis([x0, 0, 0], [x0, 0, 165], { t: 'B', col: mix(BLUE, 0) }, AXIS);
+
+    const e = t => [t, A * Math.sin(K * (t - x0) - phase), 0];
+    const b = t => [t, 0, A * Math.sin(K * (t - x0) - phase)];
+    const items = [], N = 160;
+    for (const [fn, col] of [[e, RED], [b, BLUE]]) {
+      let prev = P(...fn(x0));
+      for (let i = 1; i <= N; i++) {
+        const c = P(...fn(x0 + L * i / N));
+        items.push({ a: prev, b: c, col, w: 2.6, fade: 0, z: (prev[2] + c[2]) / 2 });
+        prev = c;
+      }
+      for (let t = x0 + L / 24; t < L / 2; t += L / 24) {
+        const q = P(...fn(t));
+        items.push({ a: P(t, 0, 0), b: q, col, w: 1, fade: .68, z: q[2] });
+      }
+    }
+    items.sort((m, n) => (m.w > 1.5) - (n.w > 1.5) || m.z - n.z);   // thin lines first, then waves; each far to near
+    for (const it of items) {
+      const depth = Math.max(0, Math.min(1, (it.z + 200) / 400));
+      // depth shading by blending toward the background keeps every line fully opaque (solid)
+      const fade = it.fade + (1 - it.fade) * 0.4 * (1 - depth);
+      ctx.strokeStyle = mix(it.col, fade);
+      ctx.lineWidth = it.w * it.a[3] / f;
+      ctx.beginPath(); ctx.moveTo(it.a[0], it.a[1]); ctx.lineTo(it.b[0], it.b[1]); ctx.stroke();
+    }
+  }
+
+  function step(ts) {
+    raf = 0;
+    const animating = !reduce && onScreen && !document.hidden;
+    if (animating) {
+      const dt = last ? Math.min(ts - last, 50) : 16;
+      last = ts;
+      phase = (phase + dt / 1000 * 2 * Math.PI / PERIOD) % (2 * Math.PI);
+    } else last = 0;
+    cur.yaw += (target.yaw - cur.yaw) * 0.16;
+    cur.pitch += (target.pitch - cur.pitch) * 0.16;
+    const done = Math.abs(target.yaw - cur.yaw) < 5e-4 && Math.abs(target.pitch - cur.pitch) < 5e-4;
+    if (done) { cur.yaw = target.yaw; cur.pitch = target.pitch; }
+    draw();
+    if (animating || !done) raf = requestAnimationFrame(step);
+  }
+  function go() {
+    if (reduce) { cur.yaw = target.yaw; cur.pitch = target.pitch; draw(); }
+    else if (!raf) raf = requestAnimationFrame(step);
+  }
+  const home = () => { target.yaw = base.yaw; target.pitch = base.pitch; go(); };
+
+  function size() {
+    dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    f = Math.min(W * (W < 520 ? 0.84 : 0.78) / (L + 80), H * 0.9 / 420);
+    draw();
+  }
+
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, yaw: target.yaw, pitch: target.pitch };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (drag) {
+      target.yaw = clamp(drag.yaw + (e.clientX - drag.x) * 0.006, base.yaw, dragRange.yaw);
+      target.pitch = clamp(drag.pitch - (e.clientY - drag.y) * 0.006, base.pitch, dragRange.pitch);
+      go();
+    } else if (e.pointerType === 'mouse') {
+      const r = cv.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      target.yaw = base.yaw - nx * hoverRange.yaw;
+      target.pitch = base.pitch + ny * hoverRange.pitch;
+      go();
+    }
+  });
+  const release = () => { drag = null; home(); };
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', release);
+  cv.addEventListener('pointerleave', () => { if (!drag) home(); });
+  cv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    target.yaw = clamp(target.yaw + d[0] * 0.08, base.yaw, 0.2);
+    target.pitch = clamp(target.pitch + d[1] * 0.08, base.pitch, 0.14);
+    go();
+  });
+  cv.addEventListener('keyup', home);
+  cv.addEventListener('blur', home);
+
+  const em = document.getElementById('email'), label = em.textContent;
+  const addr = ['jt694', 'njit.edu'].join('@');
+  let timer;
+  em.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(addr); }
+    catch {
+      const t = document.createElement('textarea');
+      t.value = addr; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    em.textContent = 'Copied to clipboard';
+    clearTimeout(timer);
+    timer = setTimeout(() => { em.textContent = label; }, 1600);
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+  window.addEventListener('resize', size);
+  size();
+  go();
+  document.addEventListener('visibilitychange', go);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; go(); }).observe(cv);
+  }
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
+</script>
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <div class="report-head">
+    <div>
+      <h2 id="gallery-title"></h2>
+      <small id="gallery-position"></small>
+    </div>
+    <div class="report-group">
+      <button class="report-action" id="gallery-minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="report-action" id="gallery-fit" aria-label="Fit image" title="Fit image">100%</button>
+      <button class="report-action" id="gallery-plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button class="report-action" id="gallery-close" aria-label="Close gallery" title="Close (Esc)" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div id="gallery-view" tabindex="0" role="region" aria-label="Image viewer">
+    <div id="gallery-frame">
+      <img id="gallery-image" alt="" draggable="false" aria-describedby="gallery-caption">
+      <div id="dipole-marker" hidden aria-hidden="true"><span>Dipole wire</span></div>
+    </div>
+  </div>
+  <p id="gallery-caption" aria-live="polite" aria-atomic="true"><strong></strong><span></span></p>
+  <div class="report-controls">
+    <button class="report-action" id="gallery-prev" aria-label="Previous image" title="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div id="gallery-thumbs" role="group" aria-label="Choose an image"></div>
+    <button class="report-action" id="gallery-next" aria-label="Next image" title="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const collections = {
+    jove: [
+      {file:'dipole-array.jpg', w:1536, h:1152, wire:[31,39.8],
+       name:'Dual-dipole antenna array',
+       alt:'Thin horizontal antenna wire extending from the support at left across a wooded clearing.',
+       caption:'The thin wire spanning the clearing is part of the Radio JOVE array that receives solar radio emissions.'},
+      {file:'dipole-observatory.jpg', w:1536, h:1152, wire:[52.5,35.2],
+       name:'Radio JOVE at the observatory',
+       alt:'A dipole wire crosses the sky above a white dish antenna in the background.',
+       caption:'The Radio JOVE dipole wire runs across the sky above the white dish. The dish belongs to a separate instrument.'},
+      {file:'spectrum-0800.webp', w:661, h:527,
+       name:'Radio spectrogram · 08:00–12:00 UTC',
+       alt:'Time runs left to right. A bright horizontal trace near 20 MHz appears in the last hour.',
+       caption:'The vertical axis shows frequency in MHz. Several narrow bands become more prominent between 17 and 19 MHz toward noon.'},
+      {file:'spectrum-1200.webp', w:656, h:527,
+       name:'Radio spectrogram · 12:00–16:00 UTC',
+       alt:'Radio spectrum with a bright horizontal trace near 18.3 MHz and purple shading around 19 MHz.',
+       caption:'A bright band near 18.3 MHz begins around 12:55 UTC and continues through most of the recording.'}
+    ],
+    fm: [
+      {file:'fm-board.jpg', w:1536, h:1086,
+       name:'Fabricated PCB',
+       alt:'Green unpopulated FM demodulator board with white silkscreen labels for each circuit block.',
+       caption:'The top row traces the signal path from the FM input through the comparators and loop filter to the audio output.'},
+      {file:'fm-layout.png', w:1099, h:834,
+       name:'KiCad PCB layout',
+       alt:'Top view of copper traces, pads, vias and component footprints with dimensions marked along the board edges.',
+       caption:'The 100 × 66.64 mm board places the frequency divider, voltage-controlled oscillator and manual tuning circuit along the lower edge.'},
+      {file:'fm-render.png', w:1232, h:834,
+       name:'3D board model',
+       alt:'KiCad model showing the green circuit board, black connector headers and blue tuning potentiometer.',
+       caption:'The FM input is at the upper left, the audio output is at the upper right, and the blue potentiometer sets the tuning voltage.'}
+    ]
+  };
+  const embedded = document.getElementById('gallery-files');
+  const files = embedded ? JSON.parse(embedded.textContent) : {};
+  const src = item => files[item.file] || 'gallery/' + item.file;
+  const el = key => document.getElementById('gallery-' + key);
+  const dialog = document.getElementById('gallery'), marker = document.getElementById('dipole-marker');
+  const view = el('view'), frame = el('frame'), photo = el('image'), thumbs = el('thumbs');
+  let items, index, opener, zoom = 1, drag = null;
+  function resize(x = .5, y = .5) {
+    if (!dialog.open) return;
+    const item = items[index];
+    const scale = Math.min(view.clientWidth/item.w, view.clientHeight/item.h) * zoom;
+    frame.style.width = Math.floor(item.w * scale) + 'px';
+    frame.style.height = Math.floor(item.h * scale) + 'px';
+    view.scrollLeft = frame.offsetWidth*x - view.clientWidth/2;
+    view.scrollTop = frame.offsetHeight*y - view.clientHeight/2;
+    view.classList.toggle('enlarged', zoom > 1);
+    el('fit').textContent = Math.round(zoom * 100) + '%';
+    el('minus').disabled = zoom <= 1;
+    el('plus').disabled = zoom >= 4;
+  }
+  function setZoom(value) {
+    const x = (view.scrollLeft + view.clientWidth/2) / Math.max(frame.offsetWidth, view.clientWidth);
+    const y = (view.scrollTop + view.clientHeight/2) / Math.max(frame.offsetHeight, view.clientHeight);
+    zoom = Math.max(1, Math.min(value, 4));
+    resize(x,y);
+  }
+  function show(n) {
+    index = (n + items.length) % items.length;
+    const item = items[index];
+    photo.alt = item.alt;
+    photo.src = src(item);
+    marker.hidden = !item.wire;
+    if (item.wire) {
+      marker.style.left = item.wire[0] + '%';
+      marker.style.top = item.wire[1] + '%';
+    }
+    el('position').textContent = 'Image ' + (index + 1) + ' of ' + items.length;
+    el('caption').querySelector('strong').textContent = item.name;
+    el('caption').querySelector('span').textContent = item.caption;
+    Array.from(thumbs.children).forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
+    zoom = 1;
+    resize();
+  }
+  document.querySelectorAll('[data-gallery]').forEach(link => {
+    const group = collections[link.dataset.gallery];
+    if (embedded) link.href = src(group[0]);
+    link.addEventListener('click', e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !dialog.showModal) return;
+      e.preventDefault();
+      items = group;
+      opener = link;
+      el('title').textContent = link.textContent;
+      thumbs.replaceChildren();
+      items.forEach((item,i) => {
+        const button = document.createElement('button'), image = new Image();
+        button.className = 'gallery-thumb';
+        button.title = item.name;
+        button.setAttribute('aria-label', 'Show image ' + (i + 1) + ': ' + item.name);
+        image.src = src(item);
+        image.alt = '';
+        button.append(image);
+        button.onclick = () => show(i);
+        thumbs.append(button);
+      });
+      dialog.showModal();
+      show(0);
+    });
+  });
+  el('prev').onclick = () => show(index - 1);
+  el('next').onclick = () => show(index + 1);
+  el('minus').onclick = () => setZoom(zoom - .5);
+  el('plus').onclick = () => setZoom(zoom + .5);
+  el('fit').onclick = () => setZoom(1);
+  el('close').onclick = () => dialog.close();
+  view.ondblclick = () => setZoom(zoom > 1 ? 1 : 2);
+  view.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    drag = {x:e.clientX, y:e.clientY, left:view.scrollLeft, top:view.scrollTop};
+    view.setPointerCapture(e.pointerId);
+  };
+  view.onpointermove = e => {
+    if (drag && zoom > 1 && e.pointerType === 'mouse') {
+      view.scrollLeft = drag.left + drag.x - e.clientX;
+      view.scrollTop = drag.top + drag.y - e.clientY;
+    }
+  };
+  view.onpointerup = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (zoom === 1 && Math.abs(dx) > Math.max(40, Math.abs(e.clientY-drag.y)*1.5)) show(index + (dx < 0 ? 1 : -1));
+    drag = null;
+  };
+  view.onpointercancel = () => { drag = null; };
+  dialog.onkeydown = e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const action = {ArrowLeft:el('prev'), ArrowRight:el('next'), '+':el('plus'), '=':el('plus'), '-':el('minus'), '0':el('fit')}[e.key];
+    if (action) { e.preventDefault(); action.click(); }
+  };
+  dialog.onclick = e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  };
+  dialog.onclose = () => { drag = null; opener.focus({preventScroll:true}); };
+  new ResizeObserver(() => resize()).observe(view);
+})();
+</script>
+</body>
+</html>
